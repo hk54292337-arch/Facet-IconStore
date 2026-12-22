@@ -13,7 +13,7 @@ import ZIPFoundation
 
 enum StoreConfig {
     /// 上线时改成你的 HTTPS 域名，例如 https://icons.yourdomain.com
-    static let defaultBaseURL = "http://127.0.0.1:18787"
+    static let defaultBaseURL = "https://store.gggggka.bond"
     private static let baseURLKey = "Facet.IconStore.BaseURL"
 
     static var baseURL: String {
