@@ -13,6 +13,7 @@ struct FacetGlassContainer<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) {
                 content()
@@ -20,6 +21,9 @@ struct FacetGlassContainer<Content: View>: View {
         } else {
             content()
         }
+        #else
+        content()
+        #endif
     }
 }
 
@@ -29,6 +33,7 @@ extension View {
         _ id: ID,
         in namespace: Namespace.ID
     ) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self
                 .glassEffectID(id, in: namespace)
@@ -36,6 +41,9 @@ extension View {
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 
     @ViewBuilder
@@ -43,11 +51,15 @@ extension View {
         _ id: ID?,
         in namespace: Namespace.ID
     ) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self.glassEffectUnion(id: id, namespace: namespace)
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 
     @ViewBuilder
@@ -58,6 +70,7 @@ extension View {
         tint: Color? = nil
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             let base: Glass = clear ? .clear : .regular
             let tinted = tint.map { base.tint($0) } ?? base
@@ -77,6 +90,20 @@ extension View {
                     )
                 )
         }
+        #else
+        self
+            .background(.ultraThinMaterial, in: shape)
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: [Color.primary.opacity(0.18), Color.primary.opacity(0.05)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.75
+                )
+            )
+        #endif
     }
 
     @ViewBuilder
@@ -85,6 +112,7 @@ extension View {
         clear: Bool = false,
         tint: Color? = nil
     ) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             let base: Glass = clear ? .clear : .regular
             let tinted = tint.map { base.tint($0) } ?? base
@@ -97,6 +125,13 @@ extension View {
                     Capsule().strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
                 )
         }
+        #else
+        self
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(
+                Capsule().strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
+            )
+        #endif
     }
 
     @ViewBuilder
@@ -105,6 +140,7 @@ extension View {
         clear: Bool = false,
         tint: Color? = nil
     ) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             let base: Glass = clear ? .clear : .regular
             let tinted = tint.map { base.tint($0) } ?? base
@@ -114,10 +150,15 @@ extension View {
             self
                 .background(tint ?? Color.primary.opacity(0.12), in: Circle())
         }
+        #else
+        self
+            .background(tint ?? Color.primary.opacity(0.12), in: Circle())
+        #endif
     }
 
     @ViewBuilder
     func facetGlassButton(prominent: Bool = false) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if prominent {
                 self.buttonStyle(.glassProminent)
@@ -133,5 +174,14 @@ extension View {
                     .buttonBorderShape(.capsule)
             }
         }
+        #else
+        if prominent {
+            self.buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+        } else {
+            self.buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+        }
+        #endif
     }
 }
